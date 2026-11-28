@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منيو مطعمك على جوال عميلك — SHAHINO</title>
-<meta name="description" content="موقع منيو وطلبات واتساب للمطاعم: العميل يختار ويطلب مباشرة، بدون عمولات تطبيقات توصيل">
+<title>منيو مطعمك على جوال عميلك — SHAHINO.AI</title>
+<meta name="description" content="منيو مطاعم رقمي من SHAHINO.AI: طلبات واتساب، لوحة تحكم بالرمز تنشر التعديلات أونلاين، توصيل واستلام، وعدد زوار واضح">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,9 @@ h2{font-size:23px;color:var(--gold2);margin:44px 0 6px;text-align:center}
 .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:18px;padding:18px}
 .card b{color:var(--gold2);font-size:16px}
 .card p{color:var(--muted);font-size:14px;line-height:1.85;margin-top:5px}
+.card a{color:var(--gold2);font-weight:900;text-decoration:none}
+.card a:hover{text-decoration:underline}
+.example .open{display:inline-block;margin-top:12px;border:1.5px solid var(--gold);border-radius:999px;padding:8px 18px}
 .apps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 @media(max-width:640px){.apps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:400px){.apps{grid-template-columns:repeat(2,1fr)}}
@@ -73,14 +76,14 @@ footer a{color:var(--gold2);text-decoration:none}
 </head>
 <body>
 <header><div class="hwrap">
-<div class="brand">SHAHINO | شاهينو</div>
+<div class="brand">SHAHINO.AI</div>
 <a class="hcta" href="https://wa.me/966563705249?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D9%86%D9%8A%D9%88%20%D9%88%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%85%D8%B7%D8%B9%D9%85%D9%8A" target="_blank" rel="noopener">اطلب موقعك</a>
 </div></header>
 <div class="wrap">
 <div class="hero">
-<div class="badge">خدمة المطاعم من SHAHINO</div>
-<h1>منيو مطعمك على جوال عميلك<br><span>والطلب يوصل واتساب مباشرة</span></h1>
-<p class="lead">موقع منيو احترافي بهوية مطعمك: العميل يتصفح الأصناف والأسعار، يضيف للسلة، ويرسل الطلب لواتساب المطعم بضغطة واحدة — بدون عمولات تطبيقات التوصيل، وبدون ما يضيع طلب بين المكالمات.</p>
+<div class="badge">خدمة المطاعم من SHAHINO.AI</div>
+<h1>مطعمك يستاهل منيو يليق بيه<br><span>ويبيع عنه على واتساب</span></h1>
+<p class="lead">منيو رقمي سريع بهوية مطعمك: العميل يمسح QR أو يفتح الرابط، يختار الأصناف، ويطلب واتساب في ثواني. وانت تعدّل الأسعار والصور من لوحة تحكم بالرمز، والتعديل يتنشر أونلاين ويظهر للعملاء على طول.</p>
 <div class="phone">
 <div class="notch"></div>
 <div class="pt">منيو المطعم</div>
@@ -91,21 +94,32 @@ footer a{color:var(--gold2);text-decoration:none}
 </div>
 <div class="cta">
 <a class="btn btn-wa" href="https://wa.me/966563705249?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D9%86%D9%8A%D9%88%20%D9%88%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%85%D8%B7%D8%B9%D9%85%D9%8A" target="_blank" rel="noopener">اطلب موقعك الآن</a>
-<a class="btn btn-ghost" href="#apps">شوف أعمالنا</a>
+<a class="btn btn-ghost" href="#examples">شوف نماذج شغالة</a>
 </div>
 </div>
 
 <h2>ليش المنيو الرقمي؟</h2>
-<div class="sub">أربع فوائد مباشرة لمطعمك</div>
+<div class="sub">فوائد مباشرة لمطعمك من أول يوم</div>
 <div class="grid">
 <div class="card"><b>طلبات بدون عمولة</b><p>الطلب يوصلك واتساب مباشرة، بدون نسبة تطبيقات التوصيل.</p></div>
-<div class="card"><b>منيو محدّث دايمًا</b><p>تعديل الأسعار والأصناف يصير سهل، بدون إعادة طباعة.</p></div>
+<div class="card"><b>لوحة تحكم بالرمز</b><p>تعدّل الأصناف والأسعار وصور المنتجات بنفسك، والحفظ يتنشر أونلاين للعملاء على طول.</p></div>
+<div class="card"><b>توصيل واستلام</b><p>العميل يختار توصيل أو استلام، والعنوان أو رابط الموقع يظهر بس عند التوصيل.</p></div>
+<div class="card"><b>دفع واضح للعميل</b><p>اختيارات دفع عند الاستلام أو تحويل حسب إعداد مطعمك، وتوصل مع رسالة الطلب.</p></div>
 <div class="card"><b>رابط واحد لكل شيء</b><p>رابط ورمز QR للطاولات والاستقبال والسوشيال ميديا.</p></div>
-<div class="card"><b>تجربة سريعة على الجوال</b><p>مصمم للجوال أولًا: تصفح، سلة، وطلب بضغطة.</p></div>
+<div class="card"><b>عدد زوار باين عندك</b><p>تشوف عدد زيارات المنيو وتعرف إن الرابط شغال وبيوصل للناس.</p></div>
+</div>
+
+<h2 id="examples">نماذج مطاعم شغالة</h2>
+<div class="sub">افتح أي نموذج وشوف المنيو والسلة بنفسك</div>
+<div class="grid">
+<div class="card example"><b>الشيف — فارسكور</b><p>منيو سريع بصور منتجات، توصيل داخل فارسكور وخارجها حسب الموقع، ودفع عند الاستلام أو تحويل.</p><a class="open" href="https://shahino-menus.github.io/the-chef-fariskur/" target="_blank" rel="noopener">افتح النموذج</a></div>
+<div class="card example"><b>مشويات الجعيدي — الزرقا</b><p>منيو مشويات بهوية المطعم، سلة طلبات واتساب، ولوحة تحكم لإضافة الأسعار والصور.</p><a class="open" href="https://shahino-menus.github.io/mashwayat-aljuaidi/" target="_blank" rel="noopener">افتح النموذج</a></div>
+<div class="card example"><b>عمو شريمبو — خميس مشيط</b><p>منيو مأكولات بحرية سريع، صور منتجات من لوحة التحكم، وطلبات توصيل واستلام.</p><a class="open" href="https://shahino-menus.github.io/amu-shrimbo/" target="_blank" rel="noopener">افتح النموذج</a></div>
+<div class="card example"><b>هرم القاهرة — نجران</b><p>منيو وطلبات مطعم مع لوحة تحكم بالرمز تنشر التعديلات أونلاين للعملاء.</p><a class="open" href="https://abdullahshahino23-lgtm.github.io/hramelqahera.com/" target="_blank" rel="noopener">افتح النموذج</a></div>
 </div>
 
 <h2 id="apps">تطبيقاتنا</h2>
-<div class="sub">خمسة تطبيقات من تطوير SHAHINO</div>
+<div class="sub">خمسة تطبيقات من تطوير SHAHINO.AI</div>
 <div class="apps">
 <a class="app" href="https://abdullahshahino23-lgtm.github.io/hramelqahera.com/" target="_blank" rel="noopener"><img src="https://abdullahshahino23-lgtm.github.io/hramelqahera.com/icon-512.png" alt="هرم القاهرة"><b>هرم القاهرة</b><span>منيو وطلبات مطعم</span></a>
 <a class="app" href="https://abdullahshahino23-lgtm.github.io/Ongoing-charity-/" target="_blank" rel="noopener"><img src="https://abdullahshahino23-lgtm.github.io/Ongoing-charity-/icon-512.png" alt="زاد المسلم"><b>زاد المسلم</b><span>قرآن وأذكار ومواقيت</span></a>
@@ -117,8 +131,8 @@ footer a{color:var(--gold2);text-decoration:none}
 <h2>الباقات</h2>
 <div class="sub">اختر الباقة، وتوصلك رسالة جاهزة على واتساب</div>
 <div class="pkg">
-<div class="card"><b>الأساسية</b><ul><li>✔ موقع منيو بهوية المطعم</li><li>✔ الأصناف والأسعار والصور</li><li>✔ سلة طلبات ترسل لواتساب</li><li>✔ رابط + رمز QR جاهز للطباعة</li></ul><div class="price">السعر يُحدد حسب حجم المنيو</div><button data-pkg="الأساسية">اختر الأساسية</button></div>
-<div class="card"><div class="tag">الأكثر طلبًا</div><b>الاحترافية</b><ul><li>✔ كل مزايا الأساسية</li><li>✔ عروض وأصناف مميزة</li><li>✔ صفحة تعريف بالمطعم والموقع</li><li>✔ تحديثات منيو دورية متفق عليها</li></ul><div class="price">السعر يُحدد حسب حجم المنيو</div><button data-pkg="الاحترافية">اختر الاحترافية</button></div>
+<div class="card"><b>الأساسية</b><ul><li>✔ موقع منيو بهوية المطعم</li><li>✔ الأصناف والأسعار والصور</li><li>✔ سلة طلبات ترسل لواتساب</li><li>✔ رابط + رمز QR جاهز للطباعة</li><li>✔ عدد زوار ظاهر في الصفحة</li></ul><div class="price">السعر يُحدد حسب حجم المنيو</div><button data-pkg="الأساسية">اختر الأساسية</button></div>
+<div class="card"><div class="tag">الأكثر طلبًا</div><b>الاحترافية</b><ul><li>✔ كل مزايا الأساسية</li><li>✔ لوحة تحكم بالرمز تنشر أونلاين</li><li>✔ صور منتجات وتعديل أسعار فوري</li><li>✔ توصيل واستلام وطرق دفع حسب إعدادك</li><li>✔ عروض وأصناف مميزة</li></ul><div class="price">السعر يُحدد حسب حجم المنيو</div><button data-pkg="الاحترافية">اختر الاحترافية</button></div>
 </div>
 <div class="cta"><a class="btn btn-wa" id="pkgWa" href="https://wa.me/966563705249?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%88%D9%82%D8%B9%20%D9%85%D9%86%D9%8A%D9%88%20%D9%88%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8%20%D9%84%D9%85%D8%B7%D8%B9%D9%85%D9%8A" target="_blank" rel="noopener">أرسل طلبي واتساب</a></div>
 
@@ -126,18 +140,19 @@ footer a{color:var(--gold2);text-decoration:none}
 <div class="sub">ثلاث خطوات بسيطة</div>
 <div class="steps">
 <div class="step"><div class="n">1</div><b>أرسل المنيو</b>صور المنيو أو ملفه، وشعار المطعم إن وجد.</div>
-<div class="step"><div class="n">2</div><b>نبني ونراجع</b>نبني الموقع بهوية مطعمك ونراجعه معك قبل النشر.</div>
+<div class="step"><div class="n">2</div><b>نجهز معاينة</b>نبني نسخة بهوية مطعمك ونراجعها معك قبل النشر.</div>
 <div class="step"><div class="n">3</div><b>ننشر ونبدأ</b>ننشر الرابط، وتبدأ الطلبات توصلك واتساب مباشرة.</div>
 </div>
 
 <h2>أسئلة شائعة</h2>
 <div class="faq"><button>هل يحتاج العميل يثبّت تطبيق؟</button><p>لا، الموقع يفتح من الرابط أو رمز QR مباشرة على الجوال.</p></div>
-<div class="faq"><button>كيف توصل الطلبات؟</button><p>رسالة واتساب جاهزة فيها الأصناف والكميات والمجموع، على رقم المطعم.</p></div>
-<div class="faq"><button>أقدر أعدّل الأسعار بعدين؟</button><p>نعم، التعديلات تتم بالاتفاق، وباقة الاحترافية تشمل تحديثات دورية.</p></div>
+<div class="faq"><button>كيف توصل الطلبات؟</button><p>رسالة واتساب جاهزة فيها الأصناف والكميات والمجموع وطريقة الاستلام أو التوصيل، على رقم المطعم.</p></div>
+<div class="faq"><button>أقدر أعدّل الأسعار والصور بعدين؟</button><p>نعم، في الباقة الاحترافية تدخل لوحة التحكم بالرمز وتعدّل الصنف أو السعر أو الصورة، والحفظ يتنشر أونلاين للعملاء.</p></div>
+<div class="faq"><button>هل فيه توصيل ودفع؟</button><p>العميل يختار توصيل أو استلام، وتقدر تضبط طرق دفع عند الاستلام أو تحويل حسب طريقة شغل مطعمك.</p></div>
 <div class="faq"><button>كم ياخذ التنفيذ؟</button><p>المدة تُحدد حسب حجم المنيو وعدد الأصناف، وتتفق عليها قبل البدء.</p></div>
 
 <footer>
-<div>SHAHINO | شاهينو — مواقع وتطبيقات وتصميم</div>
+<div>SHAHINO.AI — مواقع وتطبيقات ومنيو مطاعم</div>
 <div><a href="https://shahino.kesug.com">shahino.kesug.com</a></div>
 </footer>
 </div>
