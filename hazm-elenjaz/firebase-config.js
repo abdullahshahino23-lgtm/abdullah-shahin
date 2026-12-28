@@ -1,0 +1,1 @@
+window.HAZM_FIREBASE={"apiKey": "AIzaSyAVAislyGdJLn1jeRHjZ6UZAoQdIj0-VfU", "authDomain": "amu-shrimbo.firebaseapp.com", "projectId": "amu-shrimbo", "storageBucket": "amu-shrimbo.firebasestorage.app", "appId": "1:751293590743:web:f8e528885fbb3108451492"};

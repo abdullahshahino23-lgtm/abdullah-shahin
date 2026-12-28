@@ -1,0 +1,123 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حزم الإنجاز — الأدمن</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14">
+<link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<h1>حزم الإنجاز</h1><p class="sub">لوحة الأدمن — الأرقام هنا بس</p>
+<div id="login" class="card"><label>بريد الأدمن</label>
+<input id="email" type="email" autocomplete="username">
+<label>كلمة المرور</label><input id="pass" type="password" autocomplete="current-password">
+<button id="loginBtn">دخول</button><p id="loginMsg" class="warn"></p></div>
+<div id="panel" class="hidden">
+<div class="card"><h2>المطاعم</h2><div id="restList"></div>
+<div class="grid"><input id="newRest" placeholder="اسم المطعم"><input id="newBranch" placeholder="الفرع (اختياري)"></div>
+<button id="addRest">إضافة مطعم</button></div>
+<div class="card"><h2>الفواتير</h2><div id="tabs" class="chips"></div>
+<div id="totals"></div><button id="export" class="ghost">تصدير Excel</button>
+<button id="logout" class="ghost">تسجيل خروج</button></div>
+<div id="invoices"></div></div></div>
+<script src="firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs,doc,setDoc,updateDoc,deleteDoc,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp(window.HAZM_FIREBASE),db=getFirestore(app),auth=getAuth(app);
+const $=id=>document.getElementById(id);
+let invoices=[],restaurants=[],filter='الكل';
+const F=[['gross','إجمالي المبيعات / التكلفة الأساسية'],['discounts','الخصومات'],['commission','عمولة التطبيق'],
+['commissionPct','نسبة العمولة %'],['vat','الضريبة'],['deliveryFees','رسوم التوصيل'],['serviceFees','رسوم الخدمة'],
+['other','خصومات أخرى'],['net','الصافي المستحق']];
+$('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)}
+catch(e){$('loginMsg').textContent='الدخول ما تمش، تأكد من البريد وكلمة المرور'}};
+$('logout').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('panel').classList.toggle('hidden',!u);if(u)load()});
+async function load(){
+ const rs=await getDocs(collection(db,'hazmRestaurants'));
+ restaurants=rs.docs.map(d=>({id:d.id,...d.data()}));
+ const qs=await getDocs(query(collection(db,'hazmInvoices'),orderBy('createdAt','desc')));
+ invoices=qs.docs.map(d=>({id:d.id,...d.data()}));render();
+}
+async function publishPublicList(){
+ await setDoc(doc(db,'hazmPublic','restaurants'),
+  {list:restaurants.filter(r=>r.active!==false).map(r=>({name:r.name,branch:r.branch||''}))});
+}
+$('addRest').onclick=async()=>{const name=$('newRest').value.trim();if(!name)return;
+ const id='r'+Date.now();await setDoc(doc(db,'hazmRestaurants',id),
+ {name,branch:$('newBranch').value.trim(),active:true});
+ $('newRest').value='';$('newBranch').value='';await load();await publishPublicList()};
+function num(v){return v==null||v===''?'—':Number(v).toLocaleString('ar-EG',{maximumFractionDigits:2})}
+function pct(v,g){return v==null||!g?'—':(100*v/g).toFixed(1)+'%'}
+function render(){
+ $('restList').innerHTML=restaurants.map(r=>`<p>🏪 ${r.name}${r.branch?' — '+r.branch:''}
+ <button class="small ghost" onclick="toggleRest('${r.id}',${r.active===false})">${r.active===false?'تفعيل':'إيقاف'}</button></p>`).join('')||'<p class="note">لسه مفيش مطاعم، ضيف أول مطعم</p>';
+ const names=['الكل',...new Set(invoices.map(i=>i.restaurant))];
+ $('tabs').innerHTML='';names.forEach(n=>{const b=document.createElement('button');
+  b.className='chip'+(n===filter?' sel':'');b.textContent=n;b.onclick=()=>{filter=n;render()};$('tabs').appendChild(b)});
+ const list=invoices.filter(i=>filter==='الكل'||i.restaurant===filter);
+ const sum=k=>list.reduce((a,i)=>a+(Number(i.analysis?.[k])||0),0);
+ $('totals').innerHTML=`<table><tr><th>إجمالي المبيعات</th><td>${num(sum('gross'))}</td></tr>
+ <tr><th>العمولات</th><td>${num(sum('commission'))} (${pct(sum('commission'),sum('gross'))})</td></tr>
+ <tr><th>الخصومات</th><td>${num(sum('discounts'))}</td></tr>
+ <tr><th>الصافي</th><td><b>${num(sum('net'))}</b></td></tr></table>`;
+ $('invoices').innerHTML=list.map(i=>{const a=i.analysis||{};
+  return `<div class="card inv"><p><b>${i.restaurant}</b> · ${i.platform}
+  <span class="badge">${{new:'جديدة',needs_review:'تحتاج مراجعة',approved:'معتمدة',rejected:'مرفوضة'}[i.status]||i.status}</span></p>
+  <p class="note">${i.ref} ${i.senderName?'· من '+i.senderName:''} ${i.senderNote?'· '+i.senderNote:''}</p>
+  <img src="${i.image}">
+  ${a.warnings?.length?'<p class="warn">'+a.warnings.join('<br>')+'</p>':''}
+  <table>${F.map(([k,label])=>`<tr><th>${label}</th>
+   <td><input id="f-${i.id}-${k}" type="number" step="0.01" value="${a[k]??''}" style="padding:8px"></td>
+   <td>${k!=='commissionPct'?pct(a[k],a.gross):''}</td></tr>`).join('')}</table>
+  <button class="small" onclick="ocr('${i.id}')">قراءة الصورة تلقائيًا</button>
+  <button class="small ok" onclick="saveInv('${i.id}','approved')">حفظ واعتماد</button>
+  <button class="small ghost" onclick="saveInv('${i.id}','needs_review')">حفظ كمراجعة</button>
+  <button class="small danger" onclick="saveInv('${i.id}','rejected')">رفض</button>
+  <button class="small danger" onclick="delInv('${i.id}')">حذف</button></div>`}).join('')
+  ||'<div class="card">مفيش فواتير هنا لسه</div>';
+}
+window.toggleRest=async(id,on)=>{await updateDoc(doc(db,'hazmRestaurants',id),{active:on});await load();await publishPublicList()};
+window.saveInv=async(id,status)=>{const analysis={};
+ F.forEach(([k])=>{const v=$(`f-${id}-${k}`).value;analysis[k]=v===''?null:Number(v)});
+ if(analysis.commissionPct==null&&analysis.commission!=null&&analysis.gross)
+  analysis.commissionPct=+(100*analysis.commission/analysis.gross).toFixed(2);
+ await updateDoc(doc(db,'hazmInvoices',id),{analysis,status});load()};
+window.delInv=async id=>{if(confirm('حذف الفاتورة نهائيًا؟')){await deleteDoc(doc(db,'hazmInvoices',id));load()}};
+function parseInvoice(text){
+ const t=text.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');
+ const lines=t.split('\n');const a={warnings:[]};
+ const find=(keys)=>{for(const l of lines){if(keys.some(k=>l.includes(k))){
+   const m=l.match(/(\d+(?:\.\d+)?)\s*(?:ر\.?س|ريال|%)?/g);
+   if(m){const nums=m.map(x=>parseFloat(x)).filter(n=>!isNaN(n));if(nums.length)return nums[nums.length-1]}}}return null};
+ a.gross=find(['إجمالي المبيعات','المجموع','إجمالي الطلبات','total sales','subtotal']);
+ a.discounts=find(['خصم','discount']);
+ a.commission=find(['عمولة','commission']);
+ const pm=t.match(/عمول[^\d%]*(\d+(?:\.\d+)?)\s*%/)||t.match(/(\d+(?:\.\d+)?)\s*%[^\n]*عمول/);
+ a.commissionPct=pm?parseFloat(pm[1]):null;
+ a.vat=find(['ضريبة','vat','tax']);
+ a.deliveryFees=find(['رسوم التوصيل','delivery fee']);
+ a.serviceFees=find(['رسوم الخدمة','service fee']);
+ a.other=find(['خصومات أخرى','other deduction']);
+ a.net=find(['الصافي','المستحق','net payout','payout','المبلغ المحول']);
+ if(t.includes('دفع العميل')||t.includes('customer paid')){
+  a.net=null;a.warnings.push('دي صورة إيصال طلب عميل، مش كشف تسوية مطعم: دفع العميل مش صافي المطعم، والعمولة والصافي مش ظاهرين.');}
+ if(a.commissionPct==null&&a.commission!=null&&a.gross)a.commissionPct=+(100*a.commission/a.gross).toFixed(2);
+ const got=F.filter(([k])=>a[k]!=null).length;
+ if(got<3)a.warnings.push('القراءة مش واثقة، راجع الأرقام من الصورة وعدّلها يدويًا قبل الاعتماد.');
+ return a;
+}
+window.ocr=async id=>{const inv=invoices.find(i=>i.id===id);if(!inv)return;
+ alert('جاري قراءة الصورة… استنى ثواني');
+ try{const r=await Tesseract.recognize(inv.image,'ara+eng');
+  const analysis=parseInvoice(r.data.text);
+  await updateDoc(doc(db,'hazmInvoices',id),{analysis,status:'needs_review'});load();
+ }catch(e){alert('القراءة ما تمتش، عدّل الأرقام يدويًا من الصورة')}};
+$('export').onclick=()=>{const rows=[['المرجع','المطعم','التطبيق','الحالة',...F.map(f=>f[1])]];
+ invoices.filter(i=>filter==='الكل'||i.restaurant===filter).forEach(i=>
+  rows.push([i.ref,i.restaurant,i.platform,i.status,...F.map(([k])=>i.analysis?.[k]??'')]));
+ const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='hazm-elenjaz-invoices.csv';a.click()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

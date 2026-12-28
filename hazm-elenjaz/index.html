@@ -1,0 +1,77 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حزم الإنجاز — إرسال فاتورة</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14">
+<link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<h1>حزم الإنجاز</h1><p class="sub">إرسال فاتورة تطبيق توصيل — ٣ خطوات بس</p>
+<div id="form" class="card">
+<label>١ — المطعم</label><div id="restaurants" class="chips"><span class="note">جاري التحميل…</span></div>
+<label>٢ — تطبيق التوصيل</label><div id="platforms" class="chips"></div>
+<label>٣ — صورة الفاتورة</label>
+<div id="photoBox" onclick="document.getElementById('photo').click()">
+<img id="preview"><div id="photoHint">📷 اضغط هنا وصوّر الفاتورة أو اختر صورتها</div></div>
+<input id="photo" type="file" accept="image/*" class="hidden">
+<label>اسمك وملاحظة للأدمن (اختياري)</label>
+<input id="sender" placeholder="اسمك"><textarea id="note" rows="2" placeholder="ملاحظة"></textarea>
+<button id="send">إرسال الفاتورة</button>
+<p class="note">🔒 بعد الإرسال مش هتشوف الفاتورة ولا أرقامها — التحليل للأدمن فقط، ومفيش تعديل بعد الإرسال.</p>
+<p id="msg" class="warn"></p></div>
+<div id="done" class="card hidden"><p class="big">✅ تم الاستلام</p>
+<p>الرقم المرجعي: <b id="ref"></b></p>
+<button class="ghost" onclick="location.reload()">إرسال فاتورة تانية</button></div>
+<button id="install" class="ghost hidden">📲 ثبّت السيستم على موبايلك</button>
+</div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,doc,getDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp(window.HAZM_FIREBASE));
+let restaurant="",platform="كيتا Keeta",imgData="";
+const PL=["كيتا Keeta","هنقرستيشن HungerStation","جاهز Jahez","مرسول Mrsool","ذا شيفز The Chefz","تويو ToYou","أخرى"];
+const pBox=document.getElementById('platforms');
+PL.forEach(p=>{const b=document.createElement('button');b.className='chip'+(p===platform?' sel':'');b.textContent=p;
+b.onclick=()=>{platform=p;[...pBox.children].forEach(x=>x.classList.toggle('sel',x.textContent===p))};pBox.appendChild(b)});
+async function loadRestaurants(){
+ const box=document.getElementById('restaurants');let list=[];
+ try{const s=await getDoc(doc(db,'hazmPublic','restaurants'));if(s.exists())list=s.data().list||[]}catch(e){}
+ if(!list.length)list=[{name:'هامورا لاند',branch:'لافاندا'}];
+ box.innerHTML='';restaurant=list[0].name+(list[0].branch?' — '+list[0].branch:'');
+ list.forEach((r,i)=>{const label=r.name+(r.branch?' — '+r.branch:'');const b=document.createElement('button');
+ b.className='chip'+(i===0?' sel':'');b.textContent=label;
+ b.onclick=()=>{restaurant=label;[...box.children].forEach(x=>x.classList.toggle('sel',x.textContent===label))};box.appendChild(b)});
+}
+loadRestaurants();
+document.getElementById('photo').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const im=new Image();
+ im.onload=()=>{const max=1400,sc=Math.min(1,max/Math.max(im.width,im.height));
+ const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ imgData=c.toDataURL('image/jpeg',0.72);
+ const p=document.getElementById('preview');p.src=imgData;p.style.display='block';
+ document.getElementById('photoHint').textContent='الصورة جاهزة — اضغط لتغييرها'};
+ im.src=URL.createObjectURL(f)};
+document.getElementById('send').onclick=async()=>{
+ const msg=document.getElementById('msg');msg.textContent='';
+ if(!restaurant){msg.textContent='اختار المطعم الأول';return}
+ if(!imgData){msg.textContent='صوّر الفاتورة الأول';return}
+ if(imgData.length>850000){msg.textContent='الصورة كبيرة، قرّب الكاميرا وصوّر تاني';return}
+ const btn=document.getElementById('send');btn.disabled=true;btn.textContent='بيتبعت…';
+ const ref='INV-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ try{
+  await setDoc(doc(db,'hazmInvoices',ref),{ref,restaurant,platform,image:imgData,
+   senderName:document.getElementById('sender').value.slice(0,80),
+   senderNote:document.getElementById('note').value.slice(0,300),
+   status:'new',createdAt:serverTimestamp()});
+  document.getElementById('ref').textContent=ref;
+  document.getElementById('form').classList.add('hidden');
+  document.getElementById('done').classList.remove('hidden');
+ }catch(e){btn.disabled=false;btn.textContent='إرسال الفاتورة';
+  msg.textContent='ما اتبعتتش، جرّب تاني. لو استمرت كلم الأدمن.'}
+};
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
+ const b=document.getElementById('install');b.classList.remove('hidden');
+ b.onclick=()=>deferred.prompt()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

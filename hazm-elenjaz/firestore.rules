@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function expected(id) {
+      return id == 'amu-shrimbo' ? '36628b4edecbc01373b57838b729e823670ee194db33edd82d92c87250abcb8c' :
+             id == 'the-chef' ? '508ad51e91b157aa19e257bad7716e3bbe391fbfcc8e6457df21f0fb5d60a22a' :
+             id == 'al-juaidi' ? 'b22ead9c76c45ec08b5a7eddc5f3d0af14d7cb4e65a1cd28aa6b478743aa1e6c' :
+             id == 'haram' ? 'ef9e2c3c006e6ebd4af36fac35c742697a1322cf812180999105d8f4c258dff7' :
+             id == 'tufahati' ? '7a649f13646603a58e26a0f441bc903ab5025d47a794f603e301d6b43f243b7b' :
+             id == 'kafta' ? 'ae412cc40e916ce475b0455730a3f736b1694e6939af8f380a0948738ea6dbe0' :
+             id == 'brisola' ? '16151a3e3751e31fdeb1495b468453922193a8c395412043d60d7f9b3cee5261' :
+             id == 'al-zaeem' ? 'ed5f451bce1d79893ecb69e15d1c92f52eac129cf869ada5cc09671122d12ac4' :
+             id == 'hamora-land' ? '836f097e155f9004b1f78e2aec34a34a1c5bd1a466d8965f84dbbe87a1c623b6' :
+             id == 'pizza-forno' ? '783e9b25406ab753d6f98c676a5ba86c6f004c3df210eea6c6ef95524139a5af' :
+             id == 'kababgykarem' ? 'f5f835f9e025ae28c97ef20ff803e638946723641a6cbe67fdfe06d5e9f61a27' :
+             id == 'elbesh' ? 'e13f4bfb39822a5ea610bdc67effa1177e919e35b6a242fdb7d9fe94a4105be9' :
+             id == 'nabd-al-tabeaa' ? 'c394b383a0e4ba62746de3df945ae7cf7302a828413165960840b1f3ad276695' : '';
+    }
+    function proofOk(id, ts) {
+      let p = getAfter(/databases/$(database)/documents/publishProofs/$(id)).data;
+      return request.auth != null &&
+             p.pub == expected(id) &&
+             p.uid == request.auth.uid &&
+             p.updatedAt == ts &&
+             p.updatedAt >= request.time - duration.value(5, 'm') &&
+             p.updatedAt <= request.time + duration.value(1, 'm');
+    }
+    match /publishProofs/{id} {
+      allow read: if false;
+      allow create, update: if request.auth != null &&
+        request.resource.data.keys().hasOnly(['pub', 'uid', 'updatedAt']) &&
+        request.resource.data.pub == expected(id) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt >= request.time - duration.value(5, 'm') &&
+        request.resource.data.updatedAt <= request.time + duration.value(1, 'm');
+      allow delete: if false;
+    }
+    match /menus/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['json', 'offersJson', 'updatedAt']) && request.resource.data.json is string && request.resource.data.json.size() < 400000 && (!('offersJson' in request.resource.data) || (request.resource.data.offersJson is string && request.resource.data.offersJson.size() < 100000)) && proofOk(doc, request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /menuImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('amu-shrimbo', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /chefImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('the-chef', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /juaidiImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('al-juaidi', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /tufahatiImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('tufahati', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /kaftaImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('kafta', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /brisolaImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('brisola', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /alZaeemImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('al-zaeem', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /hamoraLandImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('hamora-land', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /haramImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('haram', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /pizzaFornoImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('pizza-forno', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /kababgykaremImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('kababgykarem', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /elbeshImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('elbesh', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /brisolaLoyalty/{phone} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['stamps', 'updatedAt']) && request.resource.data.stamps is int && request.resource.data.stamps >= 0 && request.resource.data.stamps <= 8 && proofOk('brisola', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /hamoraLoyalty/{phone} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['stamps', 'updatedAt']) && request.resource.data.stamps is int && request.resource.data.stamps >= 0 && request.resource.data.stamps <= 8 && proofOk('hamora-land', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+    match /nabdImages/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'img', 'updatedAt', 'deleted']) && request.resource.data.name is string && request.resource.data.img is string && request.resource.data.img.size() < 250000 && proofOk('nabd-al-tabeaa', request.resource.data.updatedAt);
+      allow delete: if false;
+    }
+
+    // ===== Hazm Elenjaz invoice system =====
+    function hazmAdmin() {
+      return request.auth != null &&
+        request.auth.token.email == 'abdullah.shahino23@gmail.com';
+    }
+    // Public restaurant names only (no numbers, no invoices).
+    match /hazmPublic/{doc} {
+      allow read: if true;
+      allow write: if hazmAdmin();
+    }
+    match /hazmRestaurants/{doc} {
+      allow read, write: if hazmAdmin();
+    }
+    // Public submission is create-only: no read, no update, no delete.
+    match /hazmInvoices/{doc} {
+      allow create: if request.resource.data.keys().hasOnly(
+            ['ref','restaurant','platform','image','senderName','senderNote','status','createdAt'])
+        && request.resource.data.ref == doc
+        && request.resource.data.restaurant is string
+        && request.resource.data.restaurant.size() >= 1
+        && request.resource.data.restaurant.size() <= 120
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 60
+        && request.resource.data.image is string
+        && request.resource.data.image.size() >= 100
+        && request.resource.data.image.size() < 900000
+        && request.resource.data.senderName is string
+        && request.resource.data.senderName.size() <= 80
+        && request.resource.data.senderNote is string
+        && request.resource.data.senderNote.size() <= 300
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if hazmAdmin();
+    }
+  }
+}
