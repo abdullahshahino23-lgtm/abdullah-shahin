@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منيو السفرة التفاعلي — نموذج SHAHINO AI</title>
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+body{background:#0b3d2e;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 56px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 56px);color:#fff;min-height:100vh}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(8,45,34,.92);backdrop-filter:blur(8px)}
+header h1{font-size:22px;color:#ffd34d}
+header small{display:block;font-size:11px;color:#cfe8dc;font-weight:400}
+#cartBtn{margin-inline-start:auto;background:#ffc21c;color:#231a00;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer}
+.demo{background:#ffc21c;color:#231a00;text-align:center;font-weight:700;padding:6px;font-size:13px}
+.search{padding:12px 16px 4px}
+.search input{width:100%;padding:12px 16px;border-radius:999px;border:0;font-size:16px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.cats button{flex:0 0 auto;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.cats button.on{background:#ffc21c;color:#231a00;border-color:#ffc21c}
+.stage{position:relative;max-width:980px;margin:6px auto;padding:10px 12px 30px}
+.bread{position:absolute;inset:70px 4% 10px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#f3d79b,#dfae5e 55%,#b97e33 82%,#8a5a1e);box-shadow:inset 0 0 60px rgba(120,70,10,.55),0 18px 40px rgba(0,0,0,.45)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:18px;padding:56px 6% 40px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr);padding:80px 7% 60px}}
+.dish{background:none;border:0;color:#fff;cursor:pointer;text-align:center;animation:drop .7s both}
+.dish:nth-child(2){animation-delay:.08s}.dish:nth-child(3){animation-delay:.16s}.dish:nth-child(4){animation-delay:.24s}
+@keyframes drop{from{opacity:0;transform:translateY(-46px) scale(.7)}to{opacity:1;transform:none}}
+.plate{width:min(38vw,170px);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:min(17vw,74px);background:radial-gradient(circle,#fff 0 58%,#e8e2d4 60% 72%,#cfc6ae 100%);box-shadow:0 12px 22px rgba(0,0,0,.4);transition:transform .25s}
+.dish:hover .plate,.dish:focus .plate{transform:scale(1.1) rotate(-2deg)}
+.tag{display:inline-block;margin-top:8px;background:rgba(20,26,22,.88);border-radius:12px;padding:5px 12px;font-weight:700}
+.tag b{color:#ffc21c}
+.sides{max-width:980px;margin:auto;padding:0 16px 90px}
+.sides h2{color:#ffd34d;margin:8px 0 12px}
+.side{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:10px 14px;margin-bottom:10px;width:100%;color:#fff;cursor:pointer;text-align:start}
+.side .em{font-size:34px;background:#fff;border-radius:50%;width:56px;height:56px;display:grid;place-items:center;flex:0 0 auto}
+.side b{color:#ffc21c;margin-inline-start:auto;white-space:nowrap}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:50;background:#fffdf6;color:#1d241f;border-radius:26px 26px 0 0;padding:20px;max-height:88vh;overflow:auto;transform:translateY(105%);transition:transform .3s}
+.sheet.open{transform:none}
+.sheet .big{font-size:84px;text-align:center}
+.sheet h3{text-align:center;font-size:24px}
+.opt{display:flex;justify-content:space-between;width:100%;padding:13px 16px;margin:8px 0;border:2px solid #e3ddca;border-radius:14px;background:#fff;font-weight:700;cursor:pointer}
+.opt.on{border-color:#0b3d2e;background:#eaf5ee}
+.qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px;font-size:22px;font-weight:800}
+.qty button{width:42px;height:42px;border-radius:50%;border:0;background:#0b3d2e;color:#fff;font-size:22px;cursor:pointer}
+textarea{width:100%;border:2px solid #e3ddca;border-radius:14px;padding:10px;font-size:15px}
+.cta{width:100%;background:#ffc21c;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:900;cursor:pointer;margin-top:12px;color:#231a00}
+.ghost{width:100%;background:none;border:0;padding:12px;font-weight:700;cursor:pointer;color:#0b3d2e}
+.line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #ddd}
+.done{text-align:center;padding:26px 6px}
+.done .ck{font-size:74px}
+footer{text-align:center;padding:22px;color:#cfe8dc;font-size:13px}
+#install{display:none;margin:10px auto;background:#fff;color:#0b3d2e;border:0;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="demo">نموذج تجريبي من SHAHINO AI — الطلب داخل النموذج فقط ولا يصل لمطعم حقيقي</div>
+<header>
+  <div><h1>منيو السفرة التفاعلي<small>SHAHINO AI · نموذج تجريبي</small></h1></div>
+  <button id="cartBtn" onclick="openCart()">طلبك فاضي</button>
+</header>
+<div class="search"><input id="q" type="search" placeholder="ابحث عن طبق…" oninput="render()"></div>
+<nav class="cats" id="cats"></nav>
+<main class="stage"><div class="bread"></div><div class="grid" id="grid"></div></main>
+<section class="sides"><h2 id="sideTitle">أصناف على جنب السفرة</h2><div id="sides"></div>
+<button id="install">تثبيت النموذج على الجوال</button></section>
+<footer>منيو السفرة التفاعلي — تصميم وتطوير SHAHINO AI · الأسعار بالريال · نموذج تجريبي</footer>
+
+<div class="sheet" id="sheet" role="dialog"></div>
+
+<script>
+const CATS=["الكل","الفول والعدس","المعصوب والعريكة","القلابات","المطبق","الشاهي والإضافات"];
+const MENU=[
+{id:1,n:"فول",e:"🫘",p:10,c:"الفول والعدس",main:1,opts:[["سمن",10],["زيت",8],["مبخر",12]]},
+{id:2,n:"معصوب فاخر",e:"🍌",p:18,c:"المعصوب والعريكة",main:1,opts:[["فاخر بالقشطة والعسل",18],["عادي",12]]},
+{id:3,n:"كبدة",e:"🍳",p:17,c:"القلابات",main:1,opts:[["كبدة غنم",17],["مكس كبدة لحم",17]]},
+{id:4,n:"مطبق",e:"🫓",p:8,c:"المطبق",main:1,opts:[["مطبق مالح",8],["مطبق حلو",9]]},
+{id:5,n:"عدس",e:"🍲",p:10,c:"الفول والعدس",opts:[["عدس بالسمن",10],["عدس سادة",8]]},
+{id:6,n:"شكشوكة",e:"🍅",p:8,c:"القلابات",opts:[["شكشوكة حارة",8],["شكشوكة عادية",8]]},
+{id:7,n:"قلابة لحم",e:"🥘",p:15,c:"القلابات",opts:[["قلابة لحم",15],["قلابة دجاج",13]]},
+{id:8,n:"عريكة",e:"🍯",p:14,c:"المعصوب والعريكة",opts:[["عريكة بالعسل",14],["عريكة بالتمر",13]]},
+{id:9,n:"معصوب عادي",e:"🍌",p:12,c:"المعصوب والعريكة",opts:[["عادي",12],["بالقشطة",15]]},
+{id:10,n:"مطبق جبن",e:"🧀",p:10,c:"المطبق",opts:[["جبن",10],["جبن وخضار",11]]},
+{id:11,n:"شاهي عدني",e:"🫖",p:5,c:"الشاهي والإضافات",opts:[["عدني",5],["شاهي أحمر",3]]},
+{id:12,n:"خبز تميس",e:"🥖",p:2,c:"الشاهي والإضافات",opts:[["تميس سادة",2],["تميس بالجبن",5]]}
+];
+let cat="الكل",cart=[],cur=null,curOpt=0,qty=1;
+const $=id=>document.getElementById(id);
+$("cats").innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join("");
+function match(m){const q=$("q").value.trim();return(cat==="الكل"||m.c===cat)&&(!q||m.n.includes(q))}
+function render(){
+ $("cats").innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join("");
+ const list=MENU.filter(match);
+ $("grid").innerHTML=list.filter(m=>m.main).map(m=>`<button class="dish" onclick="openDish(${m.id})"><span class="plate">${m.e}</span><span class="tag">${m.n} · <b>${m.p} ريال</b></span></button>`).join("")||'<p style="grid-column:1/-1;text-align:center;color:#5b3a08;font-weight:800">لا أصناف رئيسية في هذا القسم — شوف اللي على جنب السفرة</p>';
+ $("sides").innerHTML=list.filter(m=>!m.main).map(m=>`<button class="side" onclick="openDish(${m.id})"><span class="em">${m.e}</span><span>${m.n}<br><small>${m.c}</small></span><b>${m.p} ريال</b></button>`).join("")||'<p>لا نتائج مطابقة</p>';
+ const n=cart.reduce((a,i)=>a+i.qty,0),t=cart.reduce((a,i)=>a+i.qty*i.price,0);
+ $("cartBtn").textContent=n?`طلبك ${n} · ${t} ريال`:"طلبك فاضي";
+}
+function openDish(id){cur=MENU.find(m=>m.id===id);curOpt=0;qty=1;drawDish()}
+function drawDish(){
+ $("sheet").innerHTML=`<div class="big">${cur.e}</div><h3>${cur.n}</h3>
+ ${cur.opts.map((o,i)=>`<button class="opt ${i===curOpt?'on':''}" onclick="curOpt=${i};drawDish()"><span>${o[0]}</span><span>${o[1]} ريال</span></button>`).join("")}
+ <div class="qty"><button onclick="qty=Math.max(1,qty-1);drawDish()">−</button>${qty}<button onclick="qty++;drawDish()">+</button></div>
+ <textarea id="note" rows="2" placeholder="ملاحظات على الطلب (اختياري)"></textarea>
+ <button class="cta" onclick="add()">ضيفه للطلب · ${cur.opts[curOpt][1]*qty} ريال</button>
+ <button class="ghost" onclick="closeSheet()">السفرة كاملة</button>`;
+ $("sheet").classList.add("open");
+}
+function add(){cart.push({name:cur.n+" — "+cur.opts[curOpt][0],price:cur.opts[curOpt][1],qty,note:$("note").value});closeSheet();render()}
+function openCart(){
+ const t=cart.reduce((a,i)=>a+i.qty*i.price,0);
+ $("sheet").innerHTML=`<h3>طلبك</h3>`+(cart.length?cart.map((i,x)=>`<div class="line"><span>${i.name} × ${i.qty}${i.note?`<br><small>${i.note}</small>`:""}</span><span>${i.price*i.qty} ريال <button onclick="cart.splice(${x},1);openCart();render()">حذف</button></span></div>`).join("")+`<div class="line"><b>الإجمالي</b><b>${t} ريال</b></div>
+ <button class="cta" onclick="confirmOrder()">تأكيد الطلب — استلام من الفرع</button>`:'<p style="text-align:center;padding:18px">طلبك فاضي، اختار طبق من السفرة</p>')
+ +`<button class="ghost" onclick="closeSheet()">السفرة كاملة</button>`;
+ $("sheet").classList.add("open");
+}
+function confirmOrder(){cart=[];render();
+ $("sheet").innerHTML=`<div class="done"><div class="ck">✅</div><h3>وصل طلبك للمطبخ</h3><p>الاستلام من الفرع</p><p><small>تأكيد تجريبي داخل النموذج فقط</small></p><button class="cta" onclick="closeSheet()">تمام</button></div>`;
+}
+function closeSheet(){$("sheet").classList.remove("open")}
+render();
+let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("install").style.display="block"});
+$("install").onclick=()=>deferred&&deferred.prompt();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
