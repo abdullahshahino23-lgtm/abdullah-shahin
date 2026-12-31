@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SHAHINO.AI — كل أعمالي في مكان واحد</title>
 <meta name="description" content="كل أعمال SHAHINO.AI: مواقع ومنيوهات مطاعم وتطبيقات وكتاب ومنصات رقمية، بإدارة عبدالله شاهين.">
-<meta name="theme-color" content="#0e3a5c">
+<meta name="theme-color" content="#176b7d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -67,46 +67,53 @@ footer{border-top:1px solid #222;padding:18px 0 28px;color:#999;text-align:cente
 </style>
 
 <style>
-/* SHAHINO works — coordinated website, navy/teal/coral palette (no black, no yellow/gold) */
-:root{--navy:#0e3a5c;--navy2:#123f66;--teal:#0aa6a6;--sky:#38b6e3;--coral:#ff6b5e;--ink:#17324a;--muted:#5b7285;--bg:#f3f8fb;--card:#ffffff;--line:#d7e6ef;--soft:#e8f4f8}
-body{background:var(--bg);color:var(--ink)}
-header{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(14,58,92,.08)}
-.brand{color:var(--navy)}.brand b{color:var(--teal)}.brand small{color:var(--muted)}
-.navlinks{color:var(--navy2);font-weight:700}.navlinks a{padding:6px 4px;border-bottom:2px solid transparent}.navlinks a:hover{color:var(--teal);border-bottom-color:var(--coral)}
-.hero{background:linear-gradient(160deg,#eaf6fb 0,#ffffff 55%,#e6f7f5 100%);border-bottom:1px solid var(--line);padding:34px 0 30px}
-.logo-banner{border:1px solid var(--line);box-shadow:0 18px 45px rgba(14,58,92,.18);filter:invert(.94) hue-rotate(8deg) saturate(1.2) brightness(1.02);background:#fff}
-h1{color:var(--navy)}h1 span{color:var(--teal)}
+/* SHAHINO works — palette from Shahino's artwork: warm cream, blue-teal, clay red-orange, coral, dark ink */
+:root{--cream:#f7f2e7;--paper:#fffdf7;--teal:#2f9db3;--teal-deep:#176b7d;--teal-pale:#dceef0;--clay:#b93214;--clay2:#d2541e;--coral:#f0765a;--coral-pale:#fbe3da;--ink:#241b14;--muted:#6d5f52;--line:#e5d9c8}
+body{background:var(--cream);color:var(--ink)}
+header{background:rgba(255,253,247,.95);border-bottom:3px solid var(--teal);box-shadow:0 6px 24px rgba(23,107,125,.10)}
+.brand{color:var(--ink)}.brand b{color:var(--clay)}.brand small{color:var(--muted)}
+.navlinks{color:var(--teal-deep);font-weight:700}.navlinks a{padding:6px 4px;border-bottom:3px solid transparent;border-radius:2px}.navlinks a:hover{color:var(--clay);border-bottom-color:var(--coral)}
+.hero{position:relative;background:linear-gradient(165deg,var(--teal-pale) 0,var(--cream) 52%,var(--coral-pale) 130%);border-bottom:1px solid var(--line);padding:38px 0 32px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:auto -12% -55% auto;width:520px;height:520px;border-radius:50% 50% 0 0;background:rgba(47,157,179,.16)}
+.hero:after{content:"";position:absolute;left:-8%;bottom:18px;width:46%;height:16px;border-radius:999px;background:var(--coral);opacity:.55;transform:rotate(-4deg)}
+.hero .wrap{position:relative;z-index:1}
+.logo-banner{filter:invert(.94) sepia(.38) hue-rotate(-18deg) saturate(1.35) brightness(1.02);border:3px solid var(--teal);border-radius:28px;box-shadow:14px 14px 0 rgba(240,118,90,.45),0 18px 45px rgba(36,27,20,.18);background:var(--paper)}
+h1{color:var(--ink)}h1 span{color:var(--clay)}
 .lead{color:var(--muted)}
-.btn{background:linear-gradient(135deg,var(--teal),var(--sky));color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(10,166,166,.28)}
-.btn:hover{filter:brightness(1.05)}
-.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line);box-shadow:none}
-.stat{border:1px solid var(--line);background:#fff;box-shadow:0 8px 22px rgba(14,58,92,.06)}
-.stat strong{color:var(--teal)}.stat span{color:var(--muted)}
-h2{color:var(--navy)}.sub{color:var(--muted)}
-.card{border:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px rgba(14,58,92,.06);border-radius:18px;padding:18px}
-.card:hover{border-color:var(--teal);box-shadow:0 14px 32px rgba(14,58,92,.12)}
-.card.featured{border:2px solid var(--teal);background:linear-gradient(160deg,#ffffff,#eefaf8);box-shadow:0 14px 34px rgba(10,166,166,.18)}
-.card h3{color:var(--navy)}.card p{color:var(--muted)}
-.open{color:var(--coral)}
-.tag{background:var(--soft);color:var(--navy2);border:1px solid var(--line)}
-.service{background:#fff;border:1px solid var(--line);box-shadow:0 8px 22px rgba(14,58,92,.05)}
-.service h3{color:var(--navy)}.service p{color:var(--muted)}
-.accordion{border:1px solid var(--line);background:#fff;box-shadow:0 10px 28px rgba(14,58,92,.07)}
-.accordion>summary:hover{background:rgba(10,166,166,.07)}
-.accordion>summary:focus-visible{outline:2px solid var(--teal)}
+.btn{background:linear-gradient(135deg,var(--clay2),var(--clay));color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(185,50,20,.30)}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--paper);color:var(--teal-deep);border:2px solid var(--teal);box-shadow:none}
+.stat{border:1px solid var(--line);border-top:4px solid var(--teal);background:var(--paper);box-shadow:0 8px 22px rgba(36,27,20,.06)}
+.stat:nth-child(even){border-top-color:var(--coral)}
+.stat strong{color:var(--clay)}.stat span{color:var(--muted)}
+h2{color:var(--ink)}.sub{color:var(--muted)}
+.card{border:1px solid var(--line);border-top:5px solid var(--teal);background:var(--paper);box-shadow:0 8px 24px rgba(36,27,20,.06);border-radius:18px;padding:18px}
+.card:nth-child(3n+2){border-top-color:var(--coral)}
+.card:nth-child(3n){border-top-color:var(--clay)}
+.card:hover{border-color:var(--clay);box-shadow:0 14px 32px rgba(185,50,20,.14)}
+.card.featured{border:2px solid var(--clay);border-top:6px solid var(--clay);background:linear-gradient(160deg,var(--paper),var(--coral-pale));box-shadow:0 14px 34px rgba(185,50,20,.18)}
+.card h3{color:var(--ink)}.card p{color:var(--muted)}
+.open{color:var(--clay)}
+.tag{background:var(--teal-pale);color:var(--teal-deep);border:1px solid #bcdde2}
+.service{background:var(--paper);border:1px solid var(--line);border-bottom:4px solid var(--coral);box-shadow:0 8px 22px rgba(36,27,20,.05)}
+.service h3{color:var(--ink)}.service p{color:var(--muted)}
+.accordion{border:1px solid var(--line);background:var(--paper);box-shadow:0 10px 28px rgba(36,27,20,.07)}
+.accordion>summary{background:linear-gradient(90deg,var(--teal-pale),var(--paper) 70%)}
+.accordion>summary:hover{background:linear-gradient(90deg,#cfe7ea,var(--coral-pale) 130%)}
+.accordion>summary:focus-visible{outline:2px solid var(--clay)}
 .acc-title p{color:var(--muted)}
-.acc-count{color:var(--navy2);border:1px solid var(--line);background:var(--soft)}
-.acc-chevron{color:var(--coral)}
+.acc-count{color:var(--clay);border:1px solid #f0bda9;background:var(--coral-pale)}
+.acc-chevron{color:var(--clay)}
 .accordion[open]>summary{border-bottom:1px solid var(--line)}
-.acc-subhead{color:var(--teal)}
-.contact{border:1px solid var(--line);background:linear-gradient(150deg,#ffffff,#eaf6fb);box-shadow:0 14px 34px rgba(14,58,92,.09)}
-.contact h2{color:var(--navy)}.contact p{color:var(--muted)}
-footer{border-top:0;background:var(--navy);color:#dceef7;margin-top:34px}
-footer strong{color:#fff}.visitors{color:#7fe3dc}
-#install{background:#fff;color:var(--ink);box-shadow:0 18px 50px rgba(14,58,92,.28);border:1px solid var(--line)}
-#install button{background:var(--teal);color:#fff}
-#install .close{background:var(--soft);color:var(--navy)}
-@media(max-width:820px){.navlinks a.nav-contact{border:1px solid var(--teal);color:var(--teal);background:#fff}}
+.acc-subhead{color:var(--teal-deep)}
+.contact{border:2px solid var(--teal);background:linear-gradient(150deg,var(--paper),var(--teal-pale) 75%,var(--coral-pale));box-shadow:0 14px 34px rgba(23,107,125,.14)}
+.contact h2{color:var(--ink)}.contact p{color:var(--muted)}
+footer{border-top:5px solid var(--coral);background:var(--teal-deep);color:#e3f2f3;margin-top:34px}
+footer strong{color:#fff}.visitors{color:#ffc4b2}
+#install{background:var(--paper);color:var(--ink);box-shadow:0 18px 50px rgba(36,27,20,.28);border:1px solid var(--line)}
+#install button{background:var(--clay);color:#fff}
+#install .close{background:var(--teal-pale);color:var(--teal-deep)}
+@media(max-width:820px){.navlinks a.nav-contact{border:2px solid var(--clay);color:var(--clay);background:var(--paper)}}
 </style>
 </head>
 <body>
