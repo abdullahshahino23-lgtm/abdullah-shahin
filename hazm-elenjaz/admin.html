@@ -1,22 +1,45 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حزم الإنجاز — الأدمن</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070707">
 <link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<h1>حزم الإنجاز</h1><p class="sub">لوحة الأدمن — الأرقام هنا بس</p>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap wide">
+<header class="brand"><div class="mark">ح</div><div class="co">SHAHINO.AI</div>
+<h1>حزم الإنجاز</h1></header>
+<p class="sub">لوحة الأدمن — الأرقام هنا بس</p>
 <div id="login" class="card"><label>بريد الأدمن</label>
-<input id="email" type="email" autocomplete="username">
+<input id="email" type="email" autocomplete="username" inputmode="email">
 <label>كلمة المرور</label><input id="pass" type="password" autocomplete="current-password">
-<button id="loginBtn">دخول</button><p id="loginMsg" class="warn"></p></div>
+<button type="button" class="ghost small" id="showPass">إظهار كلمة المرور</button>
+<button id="loginBtn">دخول</button><p id="loginMsg" class="warn" role="alert"></p></div>
 <div id="panel" class="hidden">
-<div class="card"><h2>المطاعم</h2><div id="restList"></div>
+<div class="card"><h2>📊 نظرة عامة</h2><div class="stats" id="stats"></div>
+<p class="note" id="updated"></p>
+<div class="actions"><button class="small ghost" id="refresh">🔄 تحديث</button>
+<button class="small ghost" id="install">📲 تثبيت السيستم</button>
+<button class="small ghost" id="logout">تسجيل خروج</button></div></div>
+<div class="card"><h2>🏪 المطاعم</h2><div id="restList"></div>
 <div class="grid"><input id="newRest" placeholder="اسم المطعم"><input id="newBranch" placeholder="الفرع (اختياري)"></div>
 <button id="addRest">إضافة مطعم</button></div>
-<div class="card"><h2>الفواتير</h2><div id="tabs" class="chips"></div>
-<div id="totals"></div><button id="export" class="ghost">تصدير Excel</button>
-<button id="logout" class="ghost">تسجيل خروج</button></div>
-<div id="invoices"></div></div></div>
+<div class="card"><h2>🧾 الفواتير والتقارير</h2><div id="tabs" class="chips"></div>
+<div class="toolbar" style="margin-top:12px">
+<input id="search" placeholder="بحث بالمرجع أو المرسل أو المطعم">
+<select id="statusFilter"><option value="">كل الحالات</option><option value="new">جديدة</option>
+<option value="needs_review">تحتاج مراجعة</option><option value="approved">معتمدة</option>
+<option value="rejected">مرفوضة</option></select>
+<select id="platformFilter"><option value="">كل التطبيقات</option></select></div>
+<div class="dates"><label>من تاريخ<input id="fromDate" type="date"></label>
+<label>إلى تاريخ<input id="toDate" type="date"></label></div>
+<div id="totals"></div><div id="reports"></div>
+<div class="actions">
+<button class="small" id="export">⬇️ تصدير الفواتير Excel</button>
+<button class="small ghost" id="exportSummary">⬇️ تصدير ملخص المطاعم</button>
+<button class="small ghost" id="ocrNew">🤖 قراءة الفواتير الجديدة</button>
+<button class="small ghost" id="clearFilters">مسح الفلاتر</button></div>
+<p class="note" id="workMsg"></p></div>
+<div id="invoices"></div></div>
+<footer><b>SHAHINO.AI</b></footer></div>
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script type="module">
@@ -25,19 +48,35 @@ import{getFirestore,collection,getDocs,doc,setDoc,updateDoc,deleteDoc,query,orde
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const app=initializeApp(window.HAZM_FIREBASE),db=getFirestore(app),auth=getAuth(app);
 const $=id=>document.getElementById(id);
-let invoices=[],restaurants=[],filter='الكل';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let invoices=[],restaurants=[],filter='الكل',visitors=null;
 const F=[['gross','إجمالي المبيعات / التكلفة الأساسية'],['discounts','الخصومات'],['commission','عمولة التطبيق'],
 ['commissionPct','نسبة العمولة %'],['vat','الضريبة'],['deliveryFees','رسوم التوصيل'],['serviceFees','رسوم الخدمة'],
 ['other','خصومات أخرى'],['net','الصافي المستحق']];
-$('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)}
-catch(e){$('loginMsg').textContent='الدخول ما تمش، تأكد من البريد وكلمة المرور'}};
+const ST={new:'جديدة',needs_review:'تحتاج مراجعة',approved:'معتمدة',rejected:'مرفوضة'};
+$('showPass').onclick=()=>{const p=$('pass');p.type=p.type==='password'?'text':'password';
+ $('showPass').textContent=p.type==='password'?'إظهار كلمة المرور':'إخفاء كلمة المرور'};
+$('loginBtn').onclick=async()=>{$('loginMsg').textContent='⏳ جاري الدخول…';
+ try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value)}
+ catch(e){$('loginMsg').textContent='الدخول ما تمش، تأكد من البريد وكلمة المرور'}};
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 $('logout').onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);$('panel').classList.toggle('hidden',!u);if(u)load()});
+$('refresh').onclick=()=>load();
+onAuthStateChanged(auth,u=>{$('login').classList.toggle('hidden',!!u);
+ $('panel').classList.toggle('hidden',!u);if(u){load();loadVisitors()}});
+async function loadVisitors(){try{
+ const r=await fetch('https://countapi.mileshilliard.com/api/v1/get/shahino-apps-2026-hazm-elenjaz');
+ const d=await r.json();if(typeof d.value==='number'){visitors=d.value;renderStats()}}catch(e){}}
 async function load(){
- const rs=await getDocs(collection(db,'hazmRestaurants'));
- restaurants=rs.docs.map(d=>({id:d.id,...d.data()}));
- const qs=await getDocs(query(collection(db,'hazmInvoices'),orderBy('createdAt','desc')));
- invoices=qs.docs.map(d=>({id:d.id,...d.data()}));render();
+ $('updated').textContent='⏳ جاري التحميل…';
+ try{
+  const rs=await getDocs(collection(db,'hazmRestaurants'));
+  restaurants=rs.docs.map(d=>({id:d.id,...d.data()}));
+  const qs=await getDocs(query(collection(db,'hazmInvoices'),orderBy('createdAt','desc')));
+  invoices=qs.docs.map(d=>({id:d.id,...d.data()}));
+  $('updated').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG');
+ }catch(e){$('updated').textContent='التحميل ما تمش، جرّب تحديث'}
+ render();
 }
 async function publishPublicList(){
  await setDoc(doc(db,'hazmPublic','restaurants'),
@@ -47,36 +86,90 @@ $('addRest').onclick=async()=>{const name=$('newRest').value.trim();if(!name)ret
  const id='r'+Date.now();await setDoc(doc(db,'hazmRestaurants',id),
  {name,branch:$('newBranch').value.trim(),active:true});
  $('newRest').value='';$('newBranch').value='';await load();await publishPublicList()};
-function num(v){return v==null||v===''?'—':Number(v).toLocaleString('ar-EG',{maximumFractionDigits:2})}
-function pct(v,g){return v==null||!g?'—':(100*v/g).toFixed(1)+'%'}
+const num=v=>v==null||v===''?'—':Number(v).toLocaleString('ar-EG',{maximumFractionDigits:2});
+const pct=(v,g)=>v==null||!g?'—':(100*v/g).toFixed(1)+'%';
+const when=i=>i.createdAt?.toDate?i.createdAt.toDate():null;
+const sumOf=(list,k)=>list.reduce((a,i)=>a+(Number(i.analysis?.[k])||0),0);
+function filtered(){
+ const q=$('search').value.trim().toLowerCase(),st=$('statusFilter').value,pl=$('platformFilter').value;
+ const from=$('fromDate').value?new Date($('fromDate').value+'T00:00:00'):null;
+ const to=$('toDate').value?new Date($('toDate').value+'T23:59:59'):null;
+ return invoices.filter(i=>{
+  if(filter!=='الكل'&&i.restaurant!==filter)return false;
+  if(st&&i.status!==st)return false;
+  if(pl&&i.platform!==pl)return false;
+  const d=when(i);if(from&&(!d||d<from))return false;if(to&&(!d||d>to))return false;
+  if(q&&![i.ref,i.restaurant,i.platform,i.senderName,i.senderNote].join(' ').toLowerCase().includes(q))return false;
+  return true});
+}
+function renderStats(){
+ const c=s=>invoices.filter(i=>i.status===s).length;
+ const cards=[[invoices.length,'كل الفواتير'],[c('new'),'جديدة'],[c('needs_review'),'تحتاج مراجعة'],
+ [c('approved'),'معتمدة'],[num(sumOf(invoices,'gross')),'إجمالي المبيعات'],
+ [num(sumOf(invoices,'commission')),'العمولات'],[num(sumOf(invoices,'net')),'الصافي'],
+ [visitors==null?'…':num(visitors),'عدد الزوار']];
+ $('stats').innerHTML=cards.map(([n,t])=>`<div class="stat"><div class="n">${esc(n)}</div><div class="t">${t}</div></div>`).join('');
+}
+function groupRows(list,key){
+ const g={};list.forEach(i=>{const k=i[key]||'—';(g[k]=g[k]||[]).push(i)});
+ return Object.entries(g).sort((a,b)=>sumOf(b[1],'gross')-sumOf(a[1],'gross'));
+}
 function render(){
- $('restList').innerHTML=restaurants.map(r=>`<p>🏪 ${r.name}${r.branch?' — '+r.branch:''}
- <button class="small ghost" onclick="toggleRest('${r.id}',${r.active===false})">${r.active===false?'تفعيل':'إيقاف'}</button></p>`).join('')||'<p class="note">لسه مفيش مطاعم، ضيف أول مطعم</p>';
+ renderStats();
+ $('restList').innerHTML=restaurants.map(r=>{
+  const label=r.name+(r.branch?' — '+r.branch:'');
+  const n=invoices.filter(i=>i.restaurant===label).length;
+  return `<p>🏪 <b>${esc(label)}</b> <span class="badge">${n} فاتورة</span>
+  ${r.active===false?'<span class="badge rejected">موقوف</span>':''}
+  <button class="small ghost" onclick="toggleRest('${r.id}',${r.active===false})">${r.active===false?'تفعيل':'إيقاف'}</button></p>`}).join('')
+  ||'<p class="note">لسه مفيش مطاعم، ضيف أول مطعم</p>';
  const names=['الكل',...new Set(invoices.map(i=>i.restaurant))];
+ if(!names.includes(filter))filter='الكل';
  $('tabs').innerHTML='';names.forEach(n=>{const b=document.createElement('button');
-  b.className='chip'+(n===filter?' sel':'');b.textContent=n;b.onclick=()=>{filter=n;render()};$('tabs').appendChild(b)});
- const list=invoices.filter(i=>filter==='الكل'||i.restaurant===filter);
- const sum=k=>list.reduce((a,i)=>a+(Number(i.analysis?.[k])||0),0);
- $('totals').innerHTML=`<table><tr><th>إجمالي المبيعات</th><td>${num(sum('gross'))}</td></tr>
- <tr><th>العمولات</th><td>${num(sum('commission'))} (${pct(sum('commission'),sum('gross'))})</td></tr>
- <tr><th>الخصومات</th><td>${num(sum('discounts'))}</td></tr>
- <tr><th>الصافي</th><td><b>${num(sum('net'))}</b></td></tr></table>`;
- $('invoices').innerHTML=list.map(i=>{const a=i.analysis||{};
-  return `<div class="card inv"><p><b>${i.restaurant}</b> · ${i.platform}
-  <span class="badge">${{new:'جديدة',needs_review:'تحتاج مراجعة',approved:'معتمدة',rejected:'مرفوضة'}[i.status]||i.status}</span></p>
-  <p class="note">${i.ref} ${i.senderName?'· من '+i.senderName:''} ${i.senderNote?'· '+i.senderNote:''}</p>
-  <img src="${i.image}">
-  ${a.warnings?.length?'<p class="warn">'+a.warnings.join('<br>')+'</p>':''}
+  b.className='chip'+(n===filter?' sel':'');b.textContent=n;
+  b.onclick=()=>{filter=n;render()};$('tabs').appendChild(b)});
+ const pls=[...new Set(invoices.map(i=>i.platform).filter(Boolean))];
+ const cur=$('platformFilter').value;
+ $('platformFilter').innerHTML='<option value="">كل التطبيقات</option>'+
+  pls.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
+ const list=filtered();
+ $('totals').innerHTML=`<h3>إجماليات العرض الحالي (${list.length} فاتورة)</h3>
+ <table><tr><th>إجمالي المبيعات</th><td>${num(sumOf(list,'gross'))}</td></tr>
+ <tr><th>العمولات</th><td>${num(sumOf(list,'commission'))} (${pct(sumOf(list,'commission'),sumOf(list,'gross'))})</td></tr>
+ <tr><th>الخصومات</th><td>${num(sumOf(list,'discounts'))}</td></tr>
+ <tr><th>الضريبة</th><td>${num(sumOf(list,'vat'))}</td></tr>
+ <tr><th>الصافي</th><td><b>${num(sumOf(list,'net'))}</b></td></tr></table>`;
+ const rep=(title,key)=>`<h3>${title}</h3><table><tr><th>الاسم</th><th>فواتير</th><th>مبيعات</th><th>عمولة</th><th>صافي</th></tr>`+
+  groupRows(list,key).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}</td>
+  <td>${num(sumOf(v,'gross'))}</td><td>${num(sumOf(v,'commission'))} (${pct(sumOf(v,'commission'),sumOf(v,'gross'))})</td>
+  <td><b>${num(sumOf(v,'net'))}</b></td></tr>`).join('')+'</table>';
+ $('reports').innerHTML=list.length?rep('ملخص كل مطعم','restaurant')+rep('ملخص كل تطبيق','platform'):'';
+ $('invoices').innerHTML=list.map(i=>{const a=i.analysis||{},d=when(i);
+  return `<div class="card inv"><p><b>${esc(i.restaurant)}</b> · ${esc(i.platform)}
+  <span class="badge ${esc(i.status)}">${esc(ST[i.status]||i.status)}</span></p>
+  <p class="note">${esc(i.ref)}${d?' · '+esc(d.toLocaleString('ar-EG')):''}
+  ${i.senderName?'· من '+esc(i.senderName):''}${i.senderNote?'· '+esc(i.senderNote):''}</p>
+  <div class="actions"><button class="small ghost" onclick="toggleImg('${i.id}')">🖼️ إظهار / إخفاء الصورة</button>
+  <button class="small ghost" onclick="copyRef('${esc(i.ref)}')">نسخ المرجع</button></div>
+  <img id="img-${i.id}" src="${esc(i.image)}" alt="صورة الفاتورة" loading="lazy">
+  ${a.warnings?.length?'<p class="warn">'+a.warnings.map(esc).join('<br>')+'</p>':''}
   <table>${F.map(([k,label])=>`<tr><th>${label}</th>
-   <td><input id="f-${i.id}-${k}" type="number" step="0.01" value="${a[k]??''}" style="padding:8px"></td>
+   <td><input id="f-${i.id}-${k}" type="number" step="0.01" inputmode="decimal" value="${a[k]??''}" style="padding:8px"></td>
    <td>${k!=='commissionPct'?pct(a[k],a.gross):''}</td></tr>`).join('')}</table>
-  <button class="small" onclick="ocr('${i.id}')">قراءة الصورة تلقائيًا</button>
+  <div class="actions">
+  <button class="small" onclick="ocr('${i.id}')">🤖 قراءة الصورة تلقائيًا</button>
   <button class="small ok" onclick="saveInv('${i.id}','approved')">حفظ واعتماد</button>
   <button class="small ghost" onclick="saveInv('${i.id}','needs_review')">حفظ كمراجعة</button>
   <button class="small danger" onclick="saveInv('${i.id}','rejected')">رفض</button>
-  <button class="small danger" onclick="delInv('${i.id}')">حذف</button></div>`}).join('')
-  ||'<div class="card">مفيش فواتير هنا لسه</div>';
+  <button class="small danger" onclick="delInv('${i.id}')">حذف</button></div></div>`}).join('')
+  ||'<div class="card">مفيش فواتير مطابقة للفلاتر دي</div>';
 }
+['search','statusFilter','platformFilter','fromDate','toDate'].forEach(id=>
+ $(id).addEventListener('input',render));
+$('clearFilters').onclick=()=>{filter='الكل';$('search').value='';$('statusFilter').value='';
+ $('platformFilter').value='';$('fromDate').value='';$('toDate').value='';render()};
+window.toggleImg=id=>{const im=$('img-'+id);im.classList.toggle('hidden')};
+window.copyRef=async r=>{try{await navigator.clipboard.writeText(r);$('workMsg').textContent='✅ اتنسخ المرجع '+r}catch(e){}};
 window.toggleRest=async(id,on)=>{await updateDoc(doc(db,'hazmRestaurants',id),{active:on});await load();await publishPublicList()};
 window.saveInv=async(id,status)=>{const analysis={};
  F.forEach(([k])=>{const v=$(`f-${id}-${k}`).value;analysis[k]=v===''?null:Number(v)});
@@ -87,7 +180,7 @@ window.delInv=async id=>{if(confirm('حذف الفاتورة نهائيًا؟'))
 function parseInvoice(text){
  const t=text.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');
  const lines=t.split('\n');const a={warnings:[]};
- const find=(keys)=>{for(const l of lines){if(keys.some(k=>l.includes(k))){
+ const find=keys=>{for(const l of lines){if(keys.some(k=>l.includes(k))){
    const m=l.match(/(\d+(?:\.\d+)?)\s*(?:ر\.?س|ريال|%)?/g);
    if(m){const nums=m.map(x=>parseFloat(x)).filter(n=>!isNaN(n));if(nums.length)return nums[nums.length-1]}}}return null};
  a.gross=find(['إجمالي المبيعات','المجموع','إجمالي الطلبات','total sales','subtotal']);
@@ -107,17 +200,37 @@ function parseInvoice(text){
  if(got<3)a.warnings.push('القراءة مش واثقة، راجع الأرقام من الصورة وعدّلها يدويًا قبل الاعتماد.');
  return a;
 }
-window.ocr=async id=>{const inv=invoices.find(i=>i.id===id);if(!inv)return;
- alert('جاري قراءة الصورة… استنى ثواني');
- try{const r=await Tesseract.recognize(inv.image,'ara+eng');
-  const analysis=parseInvoice(r.data.text);
-  await updateDoc(doc(db,'hazmInvoices',id),{analysis,status:'needs_review'});load();
- }catch(e){alert('القراءة ما تمتش، عدّل الأرقام يدويًا من الصورة')}};
-$('export').onclick=()=>{const rows=[['المرجع','المطعم','التطبيق','الحالة',...F.map(f=>f[1])]];
- invoices.filter(i=>filter==='الكل'||i.restaurant===filter).forEach(i=>
-  rows.push([i.ref,i.restaurant,i.platform,i.status,...F.map(([k])=>i.analysis?.[k]??'')]));
- const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+async function runOcr(id){const inv=invoices.find(i=>i.id===id);if(!inv)return false;
+ const r=await Tesseract.recognize(inv.image,'ara+eng');
+ await updateDoc(doc(db,'hazmInvoices',id),{analysis:parseInvoice(r.data.text),status:'needs_review'});
+ return true}
+window.ocr=async id=>{$('workMsg').textContent='🤖 جاري قراءة الصورة… استنى ثواني';
+ try{await runOcr(id);$('workMsg').textContent='✅ اتقرت، راجع الأرقام قبل الاعتماد';load()}
+ catch(e){$('workMsg').textContent='القراءة ما تمتش، عدّل الأرقام يدويًا من الصورة'}};
+$('ocrNew').onclick=async()=>{const news=invoices.filter(i=>i.status==='new');
+ if(!news.length){$('workMsg').textContent='مفيش فواتير جديدة للقراءة';return}
+ let done=0;for(const inv of news){
+  $('workMsg').textContent=`🤖 قراءة ${done+1} من ${news.length}…`;
+  try{await runOcr(inv.id);done++}catch(e){}}
+ $('workMsg').textContent=`✅ اتقرت ${done} من ${news.length} فاتورة، راجعها قبل الاعتماد`;load()};
+function downloadCsv(rows,name){
+ const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
- a.download='hazm-elenjaz-invoices.csv';a.click()};
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('export').onclick=()=>{const list=filtered();
+ const rows=[['المرجع','التاريخ','المطعم','التطبيق','الحالة','المرسل',...F.map(f=>f[1])]];
+ list.forEach(i=>rows.push([i.ref,when(i)?when(i).toLocaleString('ar-EG'):'',i.restaurant,i.platform,
+  ST[i.status]||i.status,i.senderName||'',...F.map(([k])=>i.analysis?.[k]??'')]));
+ rows.push(['الإجمالي','','','','','',...F.map(([k])=>k==='commissionPct'?'':sumOf(list,k))]);
+ downloadCsv(rows,'hazm-elenjaz-invoices.csv')};
+$('exportSummary').onclick=()=>{const list=filtered();
+ const rows=[['المطعم','عدد الفواتير','إجمالي المبيعات','الخصومات','العمولات','نسبة العمولة %','الضريبة','الصافي']];
+ groupRows(list,'restaurant').forEach(([k,v])=>rows.push([k,v.length,sumOf(v,'gross'),sumOf(v,'discounts'),
+  sumOf(v,'commission'),sumOf(v,'gross')?+(100*sumOf(v,'commission')/sumOf(v,'gross')).toFixed(2):'',
+  sumOf(v,'vat'),sumOf(v,'net')]));
+ downloadCsv(rows,'hazm-elenjaz-summary.csv')};
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+$('install').onclick=()=>{if(deferred)deferred.prompt();
+ else alert('للتثبيت: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

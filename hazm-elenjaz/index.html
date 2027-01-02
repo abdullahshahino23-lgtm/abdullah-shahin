@@ -1,77 +1,118 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حزم الإنجاز — إرسال فاتورة</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0f14">
+<meta name="description" content="إرسال فاتورة تطبيق توصيل إلى إدارة حزم الإنجاز">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070707">
 <link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<h1>حزم الإنجاز</h1><p class="sub">إرسال فاتورة تطبيق توصيل — ٣ خطوات بس</p>
+<header class="brand"><div class="mark">ح</div><div class="co">SHAHINO.AI</div>
+<h1>حزم الإنجاز</h1></header>
+<p class="sub">إرسال فاتورة تطبيق توصيل — ٣ خطوات بس</p>
+<div class="steps"><div class="step on" id="st1"><b>١</b>المطعم</div>
+<div class="step" id="st2"><b>٢</b>التطبيق</div><div class="step" id="st3"><b>٣</b>صورة الفاتورة</div></div>
 <div id="form" class="card">
 <label>١ — المطعم</label><div id="restaurants" class="chips"><span class="note">جاري التحميل…</span></div>
-<label>٢ — تطبيق التوصيل</label><div id="platforms" class="chips"></div>
+<label>٢ — تطبيق التوصيل</label><div id="platforms" class="chips"><button type="button" class="chip sel" data-p="كيتا Keeta">كيتا Keeta</button><button type="button" class="chip" data-p="هنقرستيشن HungerStation">هنقرستيشن HungerStation</button><button type="button" class="chip" data-p="جاهز Jahez">جاهز Jahez</button><button type="button" class="chip" data-p="مرسول Mrsool">مرسول Mrsool</button><button type="button" class="chip" data-p="ذا شيفز The Chefz">ذا شيفز The Chefz</button><button type="button" class="chip" data-p="تويو ToYou">تويو ToYou</button><button type="button" class="chip" data-p="أخرى">أخرى</button></div>
 <label>٣ — صورة الفاتورة</label>
-<div id="photoBox" onclick="document.getElementById('photo').click()">
-<img id="preview"><div id="photoHint">📷 اضغط هنا وصوّر الفاتورة أو اختر صورتها</div></div>
-<input id="photo" type="file" accept="image/*" class="hidden">
-<label>اسمك وملاحظة للأدمن (اختياري)</label>
-<input id="sender" placeholder="اسمك"><textarea id="note" rows="2" placeholder="ملاحظة"></textarea>
+<div id="photoBox"><img id="preview" alt="معاينة الفاتورة">
+<div id="photoHint">📷 صوّر الفاتورة أو اختر صورتها من هنا</div>
+<p class="note" id="photoMeta"></p></div>
+<div class="photoBtns">
+<button type="button" class="ghost" id="camBtn">📸 تصوير</button>
+<button type="button" class="ghost" id="galBtn">🖼️ اختيار صورة</button></div>
+<input id="photoCam" type="file" accept="image/*" capture="environment" class="hidden">
+<input id="photoGal" type="file" accept="image/*" class="hidden">
+<label>اسمك وملاحظة للإدارة (اختياري)</label>
+<input id="sender" placeholder="اسمك" autocomplete="name">
+<textarea id="note" rows="2" placeholder="ملاحظة (اختياري)"></textarea>
 <button id="send">إرسال الفاتورة</button>
-<p class="note">🔒 بعد الإرسال مش هتشوف الفاتورة ولا أرقامها — التحليل للأدمن فقط، ومفيش تعديل بعد الإرسال.</p>
-<p id="msg" class="warn"></p></div>
+<p class="note">🔒 بعد الإرسال مش هتشوف الفاتورة ولا أرقامها — التحليل للإدارة فقط، ومفيش تعديل بعد الإرسال.</p>
+<p id="msg" class="warn" role="alert"></p></div>
 <div id="done" class="card hidden"><p class="big">✅ تم الاستلام</p>
-<p>الرقم المرجعي: <b id="ref"></b></p>
+<p class="note" style="text-align:center">احتفظ بالرقم المرجعي ده للمتابعة</p>
+<div class="refbox" id="ref"></div>
+<button class="ghost" id="copyRef">نسخ الرقم المرجعي</button>
 <button class="ghost" onclick="location.reload()">إرسال فاتورة تانية</button></div>
-<button id="install" class="ghost hidden">📲 ثبّت السيستم على موبايلك</button>
+<button id="install" class="ghost hidden">📲 ثبّت السيستم على جهازك</button>
+<p id="iosHint" class="note hidden" style="text-align:center">للتثبيت على آيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
+<footer><b>SHAHINO.AI</b></footer>
 </div>
 <script src="firebase-config.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,doc,getDoc,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp(window.HAZM_FIREBASE));
+const $=id=>document.getElementById(id);
 let restaurant="",platform="كيتا Keeta",imgData="";
 const PL=["كيتا Keeta","هنقرستيشن HungerStation","جاهز Jahez","مرسول Mrsool","ذا شيفز The Chefz","تويو ToYou","أخرى"];
-const pBox=document.getElementById('platforms');
-PL.forEach(p=>{const b=document.createElement('button');b.className='chip'+(p===platform?' sel':'');b.textContent=p;
-b.onclick=()=>{platform=p;[...pBox.children].forEach(x=>x.classList.toggle('sel',x.textContent===p))};pBox.appendChild(b)});
+function mark(){ $('st1').classList.toggle('on',!!restaurant);
+ $('st2').classList.toggle('on',!!platform); $('st3').classList.toggle('on',!!imgData); }
+const pBox=$('platforms');
+[...pBox.children].forEach(b=>{b.onclick=()=>{platform=b.dataset.p;
+ [...pBox.children].forEach(x=>x.classList.toggle('sel',x===b));mark()}});
 async function loadRestaurants(){
- const box=document.getElementById('restaurants');let list=[];
+ const box=$('restaurants');let list=[];
  try{const s=await getDoc(doc(db,'hazmPublic','restaurants'));if(s.exists())list=s.data().list||[]}catch(e){}
  if(!list.length)list=[{name:'هامورا لاند',branch:'لافاندا'}];
  box.innerHTML='';restaurant=list[0].name+(list[0].branch?' — '+list[0].branch:'');
- list.forEach((r,i)=>{const label=r.name+(r.branch?' — '+r.branch:'');const b=document.createElement('button');
- b.className='chip'+(i===0?' sel':'');b.textContent=label;
- b.onclick=()=>{restaurant=label;[...box.children].forEach(x=>x.classList.toggle('sel',x.textContent===label))};box.appendChild(b)});
+ list.forEach((r,i)=>{const label=r.name+(r.branch?' — '+r.branch:'');
+  const b=document.createElement('button');b.type='button';
+  b.className='chip'+(i===0?' sel':'');b.textContent=label;
+  b.onclick=()=>{restaurant=label;[...box.children].forEach(x=>x.classList.toggle('sel',x.textContent===label));mark()};
+  box.appendChild(b)});mark();
 }
 loadRestaurants();
-document.getElementById('photo').onchange=e=>{
- const f=e.target.files[0];if(!f)return;const im=new Image();
+try{$('sender').value=localStorage.getItem('hazm-sender')||''}catch(e){}
+function handleFile(f){ if(!f)return; if(!f.type.startsWith('image/')){$('msg').textContent='اختر صورة فاتورة';return}
+ const im=new Image();
  im.onload=()=>{const max=1400,sc=Math.min(1,max/Math.max(im.width,im.height));
- const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;
- c.getContext('2d').drawImage(im,0,0,c.width,c.height);
- imgData=c.toDataURL('image/jpeg',0.72);
- const p=document.getElementById('preview');p.src=imgData;p.style.display='block';
- document.getElementById('photoHint').textContent='الصورة جاهزة — اضغط لتغييرها'};
- im.src=URL.createObjectURL(f)};
-document.getElementById('send').onclick=async()=>{
- const msg=document.getElementById('msg');msg.textContent='';
+  const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let q=0.72;imgData=c.toDataURL('image/jpeg',q);
+  while(imgData.length>820000&&q>0.4){q-=0.08;imgData=c.toDataURL('image/jpeg',q)}
+  const p=$('preview');p.src=imgData;p.style.display='block';
+  $('photoHint').textContent='✅ الصورة جاهزة — اضغط الأزرار تحت لتغييرها';
+  $('photoMeta').textContent=c.width+'×'+c.height+' · '+(Math.round(imgData.length*0.75/1024))+' كيلوبايت تقريبًا';
+  $('msg').textContent='';mark();URL.revokeObjectURL(im.src)};
+ im.onerror=()=>{$('msg').textContent='الصورة ما اتقرتش، جرّب صورة تانية'};
+ im.src=URL.createObjectURL(f); }
+$('camBtn').onclick=()=>$('photoCam').click();
+$('galBtn').onclick=()=>$('photoGal').click();
+$('photoBox').onclick=()=>$('photoGal').click();
+$('photoCam').onchange=e=>handleFile(e.target.files[0]);
+$('photoGal').onchange=e=>handleFile(e.target.files[0]);
+['dragover','dragleave','drop'].forEach(ev=>$('photoBox').addEventListener(ev,e=>{
+ e.preventDefault();$('photoBox').classList.toggle('drag',ev==='dragover');
+ if(ev==='drop')handleFile(e.dataTransfer.files[0]);}));
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f)handleFile(f)});
+$('send').onclick=async()=>{
+ const msg=$('msg');msg.textContent='';
  if(!restaurant){msg.textContent='اختار المطعم الأول';return}
  if(!imgData){msg.textContent='صوّر الفاتورة الأول';return}
  if(imgData.length>850000){msg.textContent='الصورة كبيرة، قرّب الكاميرا وصوّر تاني';return}
- const btn=document.getElementById('send');btn.disabled=true;btn.textContent='بيتبعت…';
+ const btn=$('send');btn.disabled=true;btn.textContent='⏳ بيتبعت…';
  const ref='INV-'+Math.random().toString(36).slice(2,8).toUpperCase();
  try{
   await setDoc(doc(db,'hazmInvoices',ref),{ref,restaurant,platform,image:imgData,
-   senderName:document.getElementById('sender').value.slice(0,80),
-   senderNote:document.getElementById('note').value.slice(0,300),
+   senderName:$('sender').value.trim().slice(0,80),
+   senderNote:$('note').value.trim().slice(0,300),
    status:'new',createdAt:serverTimestamp()});
-  document.getElementById('ref').textContent=ref;
-  document.getElementById('form').classList.add('hidden');
-  document.getElementById('done').classList.remove('hidden');
+  try{localStorage.setItem('hazm-sender',$('sender').value.trim())}catch(e){}
+  $('ref').textContent=ref;
+  $('form').classList.add('hidden');$('done').classList.remove('hidden');
+  scrollTo({top:0,behavior:'smooth'});
  }catch(e){btn.disabled=false;btn.textContent='إرسال الفاتورة';
-  msg.textContent='ما اتبعتتش، جرّب تاني. لو استمرت كلم الأدمن.'}
+  msg.textContent='ما اتبعتتش، تأكد من الإنترنت وجرّب تاني. لو استمرت كلم الإدارة.'}
 };
+$('copyRef').onclick=async()=>{try{await navigator.clipboard.writeText($('ref').textContent);
+ $('copyRef').textContent='✅ اتنسخ'}catch(e){$('copyRef').textContent=$('ref').textContent}};
+try{if(!localStorage.getItem('hazm-visit')){
+ fetch('https://countapi.mileshilliard.com/api/v1/hit/shahino-apps-2026-hazm-elenjaz',{keepalive:true})
+ .then(()=>{try{localStorage.setItem('hazm-visit','1')}catch(e){}}).catch(()=>{})}}catch(e){}
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
- const b=document.getElementById('install');b.classList.remove('hidden');
- b.onclick=()=>deferred.prompt()});
+ const b=$('install');b.classList.remove('hidden');b.onclick=()=>deferred.prompt()});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('iosHint').classList.remove('hidden');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+mark();
 </script></body></html>
